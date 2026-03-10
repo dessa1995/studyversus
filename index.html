@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>양적 연구 vs 질적 연구 학습 센터</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
@@ -15,12 +15,13 @@
             --dark: #2C3E50;
             --white: #FFFFFF;
             --shadow: 4px 4px 0px rgba(0,0,0,0.2);
-            --pixel-border: 4px solid #000;
+            --pixel-border: 4px solid #2C3E50;
         }
 
         * {
             box-sizing: border-box;
             user-select: none;
+            -webkit-user-select: none;
             -webkit-tap-highlight-color: transparent;
         }
 
@@ -28,19 +29,20 @@
             margin: 0;
             padding: 0;
             font-family: 'Noto Sans KR', sans-serif;
-            background-color: #f0f0f0;
+            background-color: #e0e5ec;
             overflow: hidden;
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
+            touch-action: none;
         }
 
         #app {
             width: 100%;
             max-width: 900px;
             height: 100%;
-            max-height: 700px;
+            max-height: 750px;
             background: #fff;
             position: relative;
             overflow: hidden;
@@ -86,6 +88,7 @@
             display: inline-block;
             margin: 5px;
             font-size: 1rem;
+            color: var(--dark);
         }
 
         .pixel-btn:active {
@@ -102,13 +105,30 @@
             margin-bottom: 10px;
             padding-bottom: 10px;
             border-bottom: 2px dashed #ccc;
+            flex-shrink: 0;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
         }
 
         .home-btn {
             background: #eee;
             font-size: 0.8rem;
             padding: 8px 15px;
+            margin: 0;
             z-index: 100;
+        }
+
+        .help-btn {
+            background: #f1c40f;
+            color: var(--dark);
+            font-size: 1rem;
+            padding: 6px 12px;
+            margin: 0;
+            border-color: #d4ac0d;
         }
 
         .timer-display {
@@ -119,7 +139,7 @@
 
         /* Main Menu */
         #menu-screen {
-            background: #fafafa;
+            background: #f8f9fa;
             justify-content: center;
             align-items: center;
             text-align: center;
@@ -148,22 +168,21 @@
             align-items: center;
             font-size: 1.2rem;
             transition: transform 0.2s;
+            background-color: #fff;
         }
 
-        .mode-btn:hover {
-            transform: translateY(-5px);
-        }
-
+        .mode-btn:hover { transform: translateY(-5px); }
         .mode-btn.quant { border-color: var(--quant-main); color: var(--quant-main); }
         .mode-btn.qual { border-color: var(--qual-main); color: var(--qual-main); }
 
         /* Mode A: Matching */
         #matching-screen .areas {
             display: flex;
-            height: 60%;
-            gap: 20px;
+            flex: 1;
+            gap: 15px;
             margin-top: 10px;
             min-height: 250px;
+            margin-bottom: 10px;
         }
 
         .drop-zone {
@@ -172,21 +191,32 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 15px;
-            border-radius: 10px;
-            overflow-y: auto;
+            padding: 10px;
+            border-radius: 15px;
+            position: relative;
+            transition: background-color 0.2s;
         }
 
         .drop-zone.quant { background: var(--quant-bg); border-color: var(--quant-main); }
         .drop-zone.qual { background: var(--qual-bg); border-color: var(--qual-main); }
+        .drop-zone h4 { margin: 5px 0 15px 0; font-size: 1.2rem; color: var(--dark); }
 
         .matched-list {
             width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 5px;
+            gap: 8px;
             align-items: center;
-            min-height: 150px;
+            flex: 1;
+        }
+
+        .keywords-container {
+            min-height: 120px;
+            padding: 15px;
+            border: var(--pixel-border);
+            background: #fdfdfd;
+            border-radius: 10px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
         }
 
         .keywords {
@@ -194,68 +224,86 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 10px;
-            margin-top: 20px;
-            min-height: 100px;
-            padding: 15px;
-            border: 2px solid #ddd;
-            background: #f9f9f9;
         }
 
         .keyword {
             background: white;
-            border: 2px solid #333;
+            border: 2px solid var(--dark);
             padding: 8px 15px;
             cursor: grab;
             font-size: 0.9rem;
             font-weight: bold;
-            transition: transform 0.2s, border-color 0.2s;
+            border-radius: 8px;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+            touch-action: none;
+            color: var(--dark);
         }
         
+        .keyword.dragging-ghost {
+            opacity: 0.4;
+        }
+
+        .drag-clone {
+            position: fixed;
+            pointer-events: none;
+            z-index: 1000;
+            background: white;
+            border: 2px solid var(--dark);
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            border-radius: 8px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+            transform: translate(-50%, -50%);
+            opacity: 0.9;
+            color: var(--dark);
+        }
+
         .keyword.error {
             border-color: red;
             animation: shake 0.4s;
             background: #ffebee;
         }
 
-        .action-area {
+        /* Mode B: Maze */
+        .maze-status-bar {
+            background: #fdfdfd;
+            border: 2px dashed #bdc3c7;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 5px;
             text-align: center;
-            margin-top: 15px;
+            font-size: 1.05rem;
+            color: var(--dark);
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
         }
 
-        /* Mode B: Maze */
         #maze-container {
             flex: 1;
-            background: #eee;
+            background: #2C3E50;
             position: relative;
             border: var(--pixel-border);
-            margin-top: 10px;
+            border-radius: 10px;
             overflow: hidden;
-            min-height: 350px;
+            min-height: 300px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
         }
 
         #maze-canvas {
             width: 100%;
             height: 100%;
-            image-rendering: pixelated;
-        }
-
-        .maze-hud {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            background: rgba(255,255,255,0.9);
-            padding: 10px;
-            border: 2px solid #000;
-            font-size: 0.9rem;
-            z-index: 10;
+            display: block;
         }
 
         .maze-round-title {
             text-align: center;
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             font-weight: bold;
             margin: 0;
-            padding: 5px;
+            color: var(--dark);
         }
 
         /* Mode C: Quiz */
@@ -269,33 +317,38 @@
 
         .quiz-card {
             width: 90%;
-            padding: 40px;
+            padding: 30px;
             border: var(--pixel-border);
+            border-radius: 15px;
             background: white;
             box-shadow: var(--shadow);
             margin-bottom: 40px;
-            font-size: 1.5rem;
+            font-size: 1.4rem;
             min-height: 200px;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
             word-break: keep-all;
+            line-height: 1.5;
+            color: var(--dark);
+            transition: border-color 0.2s;
         }
 
         .ox-btns {
             display: flex;
-            gap: 40px;
+            gap: 30px;
         }
 
         .ox-btn {
-            font-size: 3rem;
-            width: 120px;
-            height: 120px;
+            font-size: 3.5rem;
+            width: 110px;
+            height: 110px;
             display: flex;
             justify-content: center;
             align-items: center;
             border-radius: 20px;
+            background: #fff;
         }
 
         .quiz-result-list {
@@ -304,16 +357,20 @@
             margin: 0 auto;
             text-align: left;
             margin-bottom: 20px;
+            border: var(--pixel-border);
+            border-radius: 10px;
+            overflow: hidden;
         }
 
         .quiz-result-item {
-            padding: 10px;
+            padding: 15px;
             border-bottom: 1px solid #ccc;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            font-size: 0.95rem;
         }
-
+        .quiz-result-item:last-child { border-bottom: none; }
         .quiz-result-item.wrong { background-color: #ffebee; }
         .quiz-result-item.correct { background-color: #e8f5e9; }
 
@@ -326,38 +383,41 @@
         .summary-table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
+            margin-top: 15px;
             font-size: 0.85rem;
-            line-height: 1.4;
+            line-height: 1.5;
         }
 
         .summary-table th, .summary-table td {
-            border: 2px solid #333;
-            padding: 10px;
+            border: 2px solid var(--dark);
+            padding: 12px;
             text-align: left;
             vertical-align: top;
         }
 
         .summary-table th {
-            background: #333;
+            background: var(--dark);
             color: white;
             text-align: center;
+            font-size: 0.95rem;
         }
 
         .summary-table tr:nth-child(even) { background: #f9f9f9; }
-        .summary-table .q-head { background: var(--quant-main); color: white; }
-        .summary-table .l-head { background: var(--qual-main); color: white; }
+        .summary-table .q-head { background: var(--quant-main); color: var(--dark); }
+        .summary-table .l-head { background: var(--qual-main); color: var(--dark); }
 
         .procedure-box {
             border: var(--pixel-border);
-            padding: 15px;
-            margin-top: 20px;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
             background: #fff;
+            box-shadow: 4px 4px 0 rgba(0,0,0,0.05);
         }
         
-        .procedure-box h4 { margin-top: 0; }
-        .procedure-box ol { padding-left: 20px; margin-bottom: 0; }
-        .procedure-box li { margin-bottom: 8px; }
+        .procedure-box h4 { margin-top: 0; font-size: 1.2rem; border-bottom: 2px dashed #ccc; padding-bottom: 10px; }
+        .procedure-box ol { padding-left: 20px; margin-bottom: 0; line-height: 1.6; }
+        .procedure-box li { margin-bottom: 10px; }
 
         /* Modal */
         .modal-overlay {
@@ -366,11 +426,11 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.6);
+            background: rgba(0,0,0,0.7);
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 300;
+            z-index: 500;
         }
 
         .modal-overlay.active { display: flex; }
@@ -378,63 +438,66 @@
         .modal-content {
             background: white;
             border: var(--pixel-border);
+            border-radius: 15px;
             padding: 30px;
             text-align: center;
-            width: 80%;
-            max-width: 400px;
-            box-shadow: 10px 10px 0px rgba(0,0,0,0.3);
-            animation: fadeIn 0.3s;
+            width: 85%;
+            max-width: 420px;
+            box-shadow: 10px 10px 0px rgba(0,0,0,0.5);
+            animation: bounceIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .modal-content h2 { margin-top: 0; color: var(--dark); }
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 { margin-top: 0; color: var(--dark); font-size: 1.8rem; }
         .stats-box {
-            background: #eee;
-            padding: 15px;
+            background: #f4f6f8;
+            padding: 20px;
             margin: 20px 0;
-            border: 2px solid #ccc;
+            border: 2px dashed #bdc3c7;
+            border-radius: 10px;
             text-align: left;
             font-weight: bold;
+            color: var(--dark);
+            font-size: 1.1rem;
+            line-height: 1.6;
+            white-space: pre-wrap; /* 도움말 텍스트 줄바꿈 유지 */
         }
 
         /* Animations */
         @keyframes shake {
-            0% { transform: translate(1px, 1px) rotate(0deg); }
-            10% { transform: translate(-1px, -2px) rotate(-1deg); }
-            20% { transform: translate(-3px, 0px) rotate(1deg); }
-            30% { transform: translate(3px, 2px) rotate(0deg); }
-            40% { transform: translate(1px, -1px) rotate(1deg); }
-            50% { transform: translate(-1px, 2px) rotate(-1deg); }
-            60% { transform: translate(-3px, 1px) rotate(0deg); }
-            70% { transform: translate(3px, 1px) rotate(-1deg); }
-            80% { transform: translate(-1px, -1px) rotate(1deg); }
-            90% { transform: translate(1px, 2px) rotate(0deg); }
-            100% { transform: translate(1px, -2px) rotate(-1deg); }
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
         }
 
-        .shake { animation: shake 0.5s; }
+        .shake { animation: shake 0.4s; }
 
         #particle-canvas {
             position: absolute;
             top: 0;
             left: 0;
             pointer-events: none;
-            z-index: 200;
+            z-index: 400;
         }
 
-        /* Responsive Controls for Mobile */
+        /* Mobile D-Pad */
         .mobile-controls {
             display: none;
             justify-content: center;
-            gap: 10px;
-            margin-top: 10px;
-            padding-bottom: 10px;
+            padding: 10px 0;
+            background: #fff;
+            border-top: 2px dashed #ccc;
         }
         
         .d-pad {
             display: grid;
-            grid-template-columns: repeat(3, 50px);
-            grid-template-rows: repeat(3, 50px);
-            gap: 5px;
+            grid-template-columns: repeat(3, 60px);
+            grid-template-rows: repeat(3, 60px);
+            gap: 8px;
         }
 
         .d-pad .up { grid-column: 2; grid-row: 1; }
@@ -443,32 +506,40 @@
         .d-pad .right { grid-column: 3; grid-row: 2; }
         
         .d-btn {
-            background: #ddd;
-            border: 2px solid #333;
-            border-radius: 5px;
-            font-size: 1.2rem;
+            background: #ecf0f1;
+            border: 3px solid var(--dark);
+            border-radius: 12px;
+            font-size: 1.5rem;
             display: flex;
             justify-content: center;
             align-items: center;
             touch-action: none;
-            user-select: none;
-            -webkit-user-select: none;
             cursor: pointer;
+            box-shadow: 0 4px 0 #bdc3c7;
+            transition: all 0.1s;
+            color: var(--dark);
         }
-        .d-btn:active { background: #bbb; }
+        .d-btn:active, .d-btn.active { 
+            transform: translateY(4px);
+            box-shadow: 0 0 0 #bdc3c7;
+            background: #bdc3c7;
+        }
 
         @media (max-width: 1024px) {
             .mobile-controls { display: flex; }
+            #maze-container { min-height: 250px; }
         }
 
         @media (max-width: 600px) {
             h1 { font-size: 1.8rem; }
             .menu-grid { grid-template-columns: 1fr; }
             .mode-btn { height: 80px; }
-            #matching-screen .areas { flex-direction: column; height: auto; }
-            .keyword { font-size: 0.8rem; padding: 5px 10px; }
-            .ox-btn { width: 80px; height: 80px; font-size: 2rem; }
-            .quiz-card { font-size: 1.2rem; padding: 20px; min-height: 150px; }
+            #matching-screen .areas { flex-direction: column; height: auto; min-height: 300px; }
+            .keyword { font-size: 0.85rem; padding: 6px 12px; }
+            .ox-btn { width: 90px; height: 90px; font-size: 2.5rem; }
+            .quiz-card { font-size: 1.1rem; padding: 20px; min-height: 150px; }
+            .d-pad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); }
+            .maze-status-bar { font-size: 0.95rem; gap: 10px; }
         }
     </style>
 </head>
@@ -498,15 +569,19 @@
             <div class="stats-box">
                 <p>⏱️ 소요 시간: <span id="modal-time">00:00</span></p>
                 <p>❌ 오답 횟수: <span id="modal-errors">0</span>회</p>
-                <p id="modal-extra-msg"></p>
+                <p id="modal-extra-msg" style="color:#e74c3c; font-size: 0.9rem; margin-top:10px;"></p>
             </div>
-            <button class="pixel-btn primary" onclick="closeModal()">확인</button>
+            <button class="pixel-btn primary" onclick="closeModal()">홈으로</button>
         </div>
     </div>
 
     <!-- Main Menu -->
     <div id="menu-screen" class="screen active">
-        <h1>📊 사회 문화 연구소</h1>
+        <div style="position: absolute; top: 15px; right: 15px;">
+            <button class="pixel-btn help-btn" onclick="showHelp('menu')">❓ 도움말</button>
+        </div>
+        <h1>📊 양적 · 질적 연구 마스터</h1>
+        <p style="color: #555; margin-bottom: 30px; word-break: keep-all; padding: 0 20px;">각 모드를 플레이하며 양적 연구와 질적 연구의 특징 및 절차를 완벽하게 학습해보세요!</p>
         <div class="menu-grid">
             <button class="pixel-btn mode-btn quant" onclick="startMode('matching')">모드 A<br>키워드 매칭</button>
             <button class="pixel-btn mode-btn qual" onclick="startMode('maze')">모드 B<br>연구 절차 미로</button>
@@ -518,47 +593,64 @@
     <!-- Mode A: Matching -->
     <div id="matching-screen" class="screen">
         <div class="header-bar">
-            <h3>💡 알맞은 연구 방법을 선택하여 드래그하세요!</h3>
-            <div class="timer-display" id="timer-matching">00:00</div>
-            <button class="pixel-btn home-btn" onclick="returnToMenu()">홈으로</button>
+            <div>
+                <h3 style="margin:0 0 5px 0;" id="matching-round-title">Round 1 / 2</h3>
+                <span style="font-size:0.85rem; color:#666;">키워드를 알맞은 영역으로 끌어다 놓으세요!</span>
+            </div>
+            <div class="header-controls">
+                <button class="pixel-btn help-btn" onclick="showHelp('matching')">❓</button>
+                <div class="timer-display" id="timer-matching">00:00</div>
+                <button class="pixel-btn home-btn" onclick="returnToMenu()">종료</button>
+            </div>
         </div>
         
-        <div class="keywords" id="keyword-bank" ondrop="dropToBank(event)" ondragover="allowDrop(event)"></div>
         <div class="areas">
-            <div class="drop-zone quant" id="drop-quant" ondrop="drop(event, 'quant')" ondragover="allowDrop(event)">
+            <div class="drop-zone quant" id="drop-quant">
                 <h4>양적 연구</h4>
                 <div class="matched-list" id="list-quant"></div>
             </div>
-            <div class="drop-zone qual" id="drop-qual" ondrop="drop(event, 'qual')" ondragover="allowDrop(event)">
+            <div class="drop-zone qual" id="drop-qual">
                 <h4>질적 연구</h4>
                 <div class="matched-list" id="list-qual"></div>
             </div>
         </div>
-        <div class="action-area">
-            <button class="pixel-btn primary" onclick="checkMatchingResult()">결과 확인</button>
+        
+        <div class="keywords-container">
+            <div class="keywords" id="keyword-bank"></div>
+        </div>
+
+        <div style="text-align: center; margin-top: 15px;">
+            <button class="pixel-btn primary" onclick="checkMatchingResult()">결과 확인 및 다음으로</button>
         </div>
     </div>
 
     <!-- Mode B: Maze -->
     <div id="maze-screen" class="screen">
         <div class="header-bar">
-            <button class="pixel-btn home-btn" onclick="returnToMenu()">홈으로</button>
-            <h3 class="maze-round-title" id="maze-round-title">Round 1: 양적 연구</h3>
-            <div class="timer-display" id="timer-maze">00:00</div>
-        </div>
-        <div id="maze-container">
-            <div class="maze-hud">
-                <b>찾아야 할 순서:</b> <span id="target-step-num">1단계</span><br>
-                <b>오류 횟수:</b> <span id="maze-errors">0</span>
+            <h3 class="maze-round-title" id="maze-round-title" style="margin:0;">Round 1: 양적 연구</h3>
+            <div class="header-controls">
+                <button class="pixel-btn help-btn" onclick="showHelp('maze')">❓</button>
+                <div class="timer-display" id="timer-maze">00:00</div>
+                <button class="pixel-btn home-btn" onclick="returnToMenu()">종료</button>
             </div>
+        </div>
+        
+        <!-- 시야 확보를 위해 게임 화면과 분리된 상태 표시줄 -->
+        <div class="maze-status-bar">
+            <span>🎯 목표: <span id="target-step-num" style="color:#e74c3c; font-weight:bold;">1단계를 찾으세요!</span></span>
+            <span>❌ 오류: <span id="maze-errors">0</span></span>
+        </div>
+
+        <div id="maze-container">
             <canvas id="maze-canvas"></canvas>
         </div>
+        
         <div class="mobile-controls">
             <div class="d-pad">
-                <div class="d-btn up" onpointerdown="move('up', event)" onpointerup="stopMove(event)" onpointerleave="stopMove(event)" oncontextmenu="return false;">▲</div>
-                <div class="d-btn left" onpointerdown="move('left', event)" onpointerup="stopMove(event)" onpointerleave="stopMove(event)" oncontextmenu="return false;">◀</div>
-                <div class="d-btn down" onpointerdown="move('down', event)" onpointerup="stopMove(event)" onpointerleave="stopMove(event)" oncontextmenu="return false;">▼</div>
-                <div class="d-btn right" onpointerdown="move('right', event)" onpointerup="stopMove(event)" onpointerleave="stopMove(event)" oncontextmenu="return false;">▶</div>
+                <div class="d-btn up" id="btn-up">▲</div>
+                <div class="d-btn left" id="btn-left">◀</div>
+                <div class="d-btn down" id="btn-down">▼</div>
+                <div class="d-btn right" id="btn-right">▶</div>
             </div>
         </div>
     </div>
@@ -566,23 +658,26 @@
     <!-- Mode C: Quiz -->
     <div id="quiz-screen" class="screen">
         <div class="header-bar">
-            <h3 id="quiz-progress">Q1 / 5</h3>
-            <div class="timer-display" id="timer-quiz">00:00</div>
-            <button class="pixel-btn home-btn" onclick="returnToMenu()">홈으로</button>
+            <h3 id="quiz-progress" style="margin:0;">Q1 / 7</h3>
+            <div class="header-controls">
+                <button class="pixel-btn help-btn" onclick="showHelp('quiz')">❓</button>
+                <div class="timer-display" id="timer-quiz">00:00</div>
+                <button class="pixel-btn home-btn" onclick="returnToMenu()">종료</button>
+            </div>
         </div>
         <div class="quiz-container" id="quiz-playing-area">
             <div class="quiz-card" id="quiz-question">질문이 여기에 표시됩니다.</div>
             <div class="ox-btns">
-                <button class="pixel-btn ox-btn" style="color: blue; border-color: blue;" onclick="recordAnswer(true)">O</button>
-                <button class="pixel-btn ox-btn" style="color: red; border-color: red;" onclick="recordAnswer(false)">X</button>
+                <button class="pixel-btn ox-btn" style="color: #2980b9; border-color: #2980b9;" onclick="recordAnswer(true)">O</button>
+                <button class="pixel-btn ox-btn" style="color: #c0392b; border-color: #c0392b;" onclick="recordAnswer(false)">X</button>
             </div>
         </div>
-        <div class="quiz-container" id="quiz-result-area" style="display: none; justify-content: flex-start;">
-            <h2>퀴즈 결과</h2>
+        <div class="quiz-container" id="quiz-result-area" style="display: none; justify-content: flex-start; overflow-y: auto; width: 100%;">
+            <h2 style="color:var(--dark);">퀴즈 결과</h2>
             <div class="quiz-result-list" id="quiz-result-list"></div>
-            <div style="margin-top: 20px;">
+            <div style="margin-top: 20px; padding-bottom:30px;">
                 <button class="pixel-btn primary" id="btn-quiz-retry" onclick="retryWrongQuizzes()" style="display: none;">오답 다시 풀기</button>
-                <button class="pixel-btn" onclick="finishQuizMode()">결과 완료 및 홈으로</button>
+                <button class="pixel-btn" onclick="finishQuizMode()">결과 완료</button>
             </div>
         </div>
     </div>
@@ -590,7 +685,7 @@
     <!-- Summary Screen -->
     <div id="summary-screen" class="screen">
         <div class="header-bar">
-            <h2>📝 연구 방법론 핵심 요약</h2>
+            <h2 style="margin:0;">📝 연구 방법론 요약</h2>
             <button class="pixel-btn home-btn" onclick="showScreen('menu-screen')">홈으로</button>
         </div>
         <div class="summary-content">
@@ -620,70 +715,47 @@
                     </tr>
                     <tr>
                         <td>성격</td>
-                        <td>객관적이고 가치 중립적인 입장에서 과학적 절차와 방법에 의해 경험적 자료를 분석하여 사회 문화 현상에 대한 보편적 규칙성과 법칙성을 <b>'설명'</b> 하려는 연구 (explanatory study)</td>
-                        <td>이해를 중시하며, 연구 대상들의 주관적인 의미와 동기, 그리고 상호관계를 유추하고 해석한 바를 상세히 <b>'기술'</b>하는 연구 (descriptive study)</td>
+                        <td>객관적이고 가치 중립적인 입장에서 과학적 절차와 방법에 의해 경험적 자료를 분석하여 현상에 대한 보편적 규칙성을 <b>'설명(explain)'</b> 하려는 연구</td>
+                        <td>이해를 중시하며, 연구 대상들의 주관적인 의미와 동기 등을 유추하고 해석한 바를 상세히 <b>'기술(describe)'</b>하는 연구</td>
                     </tr>
                     <tr>
                         <td>목적</td>
-                        <td>
-                            • 변인들 간의 관계 설정<br>
-                            • 이론 검증<br>
-                            • 일반화, 예측
-                        </td>
-                        <td>
-                            • 사회 현상의 의미에 대한 심층적 이해<br>
-                            • 이론 개발<br>
-                            • 상황성, 해석
-                        </td>
+                        <td>이론 검증, 일반화, 예측</td>
+                        <td>현상 의미의 심층적 이해, 이론 개발, 상황성</td>
                     </tr>
                     <tr>
-                        <td>장점</td>
+                        <td>장단점</td>
                         <td>
-                            • 사회 문화 현상에 대한 측정과 계량화, 통계 분석을 통해 정밀하고 정확한 연구 결과를 얻을 수 있음.<br>
-                            • 법칙 발견이나 일반화 정립에 유리함.
+                            [장] 정밀·정확한 결과, 법칙 발견 유리<br>
+                            [단] 주관적 동기 파악 곤란, 현상의 지나친 단순화
                         </td>
                         <td>
-                            • 사회 문화 현상과 연구 대상에 대한 심층적 이해 가능.<br>
-                            • 개방성과 융통성이 높음.
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>단점</td>
-                        <td>
-                            • 계량화가 곤란한 사회 문화 현상의 연구에는 적합하지 않음.<br>
-                            • 행위자의 주관적인 의도나 동기를 이해하기 어려우며, 복잡한 사회 문화 현상을 지나치게 단순화 함.
-                        </td>
-                        <td>
-                            • 연구 결과의 일반화나 법칙 발견이 어려움.<br>
-                            • 연구자의 주관이 개입될 소지가 있어 객관성 확보에 문제가 있을 수 있음.<br>
-                            • 사회 제도적인 측면을 소홀히 한다는 비판.
+                            [장] 심층적 이해 가능, 개방성과 융통성<br>
+                            [단] 객관성 확보 어려움, 일반화 곤란
                         </td>
                     </tr>
                 </tbody>
             </table>
 
-            <div class="procedure-box" style="border-color: var(--quant-main);">
+            <div class="procedure-box" style="border-top: 5px solid var(--quant-main);">
                 <h4 style="color: var(--quant-main);">🛠️ 실증적(양적) 연구 절차</h4>
                 <ol>
-                    <li><b>문제 제기(주제 선정):</b> 기존의 이론이나 가설, 새롭게 나타난 사회 문화 현상 등에 대한 연구자의 관심으로부터 연구 주제 선정</li>
-                    <li><b>가설 설정:</b> 연구 주제에 대한 잠정적인 결론을 제시하는 단계, (독립)변인과 (종속)변인 간의 관계를 논리적으로 설정 (ex. 등교 시간이 오래 걸리는 학생일수록 지각을 많이 할 것이다.)</li>
-                    <li><b>연구 설계:</b> 
-                        <br>- 개념의 조작적 정의: 추상적 개념을 측정 가능하도록 구체화 (지표 설정)
-                        <br>- 세부 실행 계획 구상: 연구 대상, 자료 수집/분석 방법, 기간 등
-                    </li>
-                    <li><b>자료 수집 및 분석:</b> 가설 검증을 위한 자료 수집(질문지법, 실험법) 및 변인 간 관계 분석(통계 기법) <i>(*가치 중립 요구)</i></li>
-                    <li><b>가설 검증:</b> 수집된 자료 분석 결과에 따라 가설 수용 여부 결정 <i>(*가치 중립 요구)</i></li>
-                    <li><b>결론 도출(일반화):</b> 연구 주제에 대한 결론 도출 및 일반화 <i>(*가치 중립 요구)</i></li>
+                    <li><b>문제 제기:</b> 관심으로부터 연구 주제 선정</li>
+                    <li><b>가설 설정:</b> 변인(독립/종속) 간의 관계를 논리적으로 잠정적 결론으로 설정</li>
+                    <li><b>연구 설계:</b> 개념의 조작적 정의(측정 가능토록 구체화) 및 세부 계획 수립</li>
+                    <li><b>자료 수집 및 분석:</b> 질문지법/실험법 등을 통한 수집 및 통계 분석 (가치 중립 요구)</li>
+                    <li><b>가설 검증:</b> 분석 결과에 따라 수용/기각 여부 결정 (가치 중립 요구)</li>
+                    <li><b>결론 도출(일반화):</b> 일반적인 진술 도출 (가치 중립 요구)</li>
                 </ol>
             </div>
 
-            <div class="procedure-box" style="border-color: var(--qual-main);">
+            <div class="procedure-box" style="border-top: 5px solid var(--qual-main);">
                 <h4 style="color: var(--qual-main);">🛠️ 해석적(질적) 연구 절차</h4>
                 <ol>
-                    <li><b>문제 인식 및 연구 주제 선정:</b> 주관적 세계에 대한 심층적 이해가 필요한 현상을 연구 주제로 선정</li>
-                    <li><b>연구 설계:</b> 연구 대상, 자료 수집/해석 방법, 기간 등 세부 계획 설계 (발현적 연구설계: 수행 중 유연하게 변경 가능)</li>
-                    <li><b>자료 수집 및 해석:</b> 참여 관찰, 면접 등을 통해 수집. 비공식적 자료(일기 등) 중시. 직관적 통찰과 감정이입적 이해 활용. 자료 수집과 해석이 동시 다발적으로 이루어지기도 함.</li>
-                    <li><b>결론 도출:</b> 개별 자료로부터 해석된 행위자의 주관적 세계가 갖는 의미를 종합하여 결론 도출</li>
+                    <li><b>문제 인식:</b> 심층적 이해가 필요한 현상 선정</li>
+                    <li><b>연구 설계:</b> 유연하게 변경 가능한 발현적 연구 설계 활용</li>
+                    <li><b>자료 수집 및 해석:</b> 참여 관찰/면접 등을 통한 수집. 비공식적 자료 중시. 감정이입적 이해. 수집과 해석이 동시 다발적으로 발생 가능.</li>
+                    <li><b>결론 도출:</b> 행위자의 주관적 세계가 갖는 의미를 종합</li>
                 </ol>
             </div>
         </div>
@@ -691,12 +763,18 @@
 </div>
 
 <script>
-    // --- Global State ---
+    // --- Global Variables ---
     const app = document.getElementById('app');
     const pCanvas = document.getElementById('particle-canvas');
     const pCtx = pCanvas.getContext('2d');
-    pCanvas.width = 900;
-    pCanvas.height = 700;
+    pCanvas.width = app.clientWidth;
+    pCanvas.height = app.clientHeight;
+
+    window.addEventListener('resize', () => {
+        pCanvas.width = app.clientWidth;
+        pCanvas.height = app.clientHeight;
+        if(currentModeId === 'maze') setTimeout(buildMazeMap, 100);
+    });
 
     let timerInterval = null;
     let startTime = 0;
@@ -730,8 +808,22 @@
         cancelBtn.onclick = () => {
             document.getElementById('dialog-modal').classList.remove('active');
         };
-        
         document.getElementById('dialog-modal').classList.add('active');
+    }
+
+    // --- Mode Help Information ---
+    function showHelp(mode) {
+        let msg = "";
+        if (mode === 'menu') {
+            msg = "💡 통합 학습 센터 안내\n\n- 모드 A: 키워드를 드래그하여 두 연구 방법의 특징을 분류하세요.\n- 모드 B: 미로 속에서 올바른 연구 절차 순서를 찾아 탈출하세요.\n- 모드 C: 제한된 기회 안에 OX 퀴즈를 맞혀 살아남으세요.\n- 학습 정리: 전체 개념을 한눈에 복습할 수 있습니다.";
+        } else if (mode === 'matching') {
+            msg = "💡 키워드 매칭\n\n아래의 키워드 카드를 터치(또는 클릭)하여 드래그한 후, 알맞은 연구 영역(양적/질적)에 떨어뜨려 분류하세요.\n모든 키워드를 정확히 분류해야 다음 라운드로 넘어갑니다.";
+        } else if (mode === 'maze') {
+            msg = "💡 연구 절차 미로\n\n방향키 또는 하단의 이동 버튼을 사용해 슬라임을 움직이세요.\n연구 방법의 올바른 [절차 순서]에 해당하는 타일을 순서대로 찾아 밟아야 탈출할 수 있습니다.\n틀린 타일을 밟으면 튕겨납니다!";
+        } else if (mode === 'quiz') {
+            msg = "💡 OX 서바이벌\n\n화면에 제시된 설명을 읽고, 양적/질적 연구에 대한 설명이 맞으면 O, 틀린 내용이면 X를 선택하세요.\n오답을 선택하면 즉시 화면이 강하게 흔들립니다. 끝까지 살아남으세요!";
+        }
+        showCustomAlert(msg);
     }
 
     // --- Utilities ---
@@ -755,6 +847,7 @@
         currentErrorCount = 0;
         if(timerInterval) clearInterval(timerInterval);
         const display = document.getElementById(displayId);
+        display.innerText = "00:00";
         timerInterval = setInterval(() => {
             const elapsed = Math.floor((Date.now() - startTime) / 1000);
             const m = String(Math.floor(elapsed / 60)).padStart(2, '0');
@@ -778,7 +871,7 @@
         document.getElementById('modal-errors').innerText = currentErrorCount;
         document.getElementById('modal-extra-msg').innerHTML = extraMsg;
         document.getElementById('result-modal').classList.add('active');
-        createParticles(pCanvas.width/2, pCanvas.height/2, '#FFD700', 50);
+        createParticles(pCanvas.width/2, pCanvas.height/2, '#FFD700', 80);
     }
 
     function closeModal() {
@@ -787,32 +880,35 @@
     }
 
     function triggerShake() {
+        app.classList.remove('shake');
+        void app.offsetWidth; // trigger reflow
         app.classList.add('shake');
-        setTimeout(() => app.classList.remove('shake'), 500);
     }
 
-    function createParticles(x, y, color, count=20) {
+    function createParticles(x, y, color, count=30) {
         const particles = [];
         for (let i = 0; i < count; i++) {
             particles.push({
                 x: x,
                 y: y,
-                vx: (Math.random() - 0.5) * 12,
-                vy: (Math.random() - 0.5) * 12,
-                size: Math.random() * 6 + 2,
-                life: 30 + Math.random() * 20
+                vx: (Math.random() - 0.5) * 15,
+                vy: (Math.random() - 0.5) * 15,
+                size: Math.random() * 8 + 3,
+                life: 30 + Math.random() * 30,
+                maxLife: 60
             });
         }
         function animate() {
             pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
             let active = false;
-            particles.forEach((p, i) => {
+            particles.forEach(p => {
                 if (p.life > 0) {
                     p.x += p.vx;
                     p.y += p.vy;
+                    p.vy += 0.2; // gravity
                     p.life--;
                     pCtx.fillStyle = color;
-                    pCtx.globalAlpha = p.life / 50;
+                    pCtx.globalAlpha = p.life / p.maxLife;
                     pCtx.fillRect(p.x, p.y, p.size, p.size);
                     active = true;
                 }
@@ -826,69 +922,153 @@
 
     function startMode(mode) {
         currentModeId = mode;
-        if(mode === 'matching') startMatching();
-        else if(mode === 'maze') startMaze();
-        else if(mode === 'quiz') startQuiz();
+        if(mode === 'matching') {
+            startMatching();
+            setTimeout(() => showHelp('matching'), 300);
+        }
+        else if(mode === 'maze') {
+            startMaze();
+            setTimeout(() => showHelp('maze'), 300);
+        }
+        else if(mode === 'quiz') {
+            startQuiz();
+            setTimeout(() => showHelp('quiz'), 300);
+        }
     }
 
 
+    // ==========================================
     // --- Mode A: Matching Logic ---
-    const matchingData = [
-        { text: '일반화 및 법칙 발견', type: 'quant' },
-        { text: '주관적 의미 파악', type: 'qual' },
-        { text: '가치 중립적 태도', type: 'quant' },
-        { text: '구성된 실재', type: 'qual' },
+    // ==========================================
+    const allMatchingData = [
+        // 양적 연구 (8개)
+        { text: '객관적 실재', type: 'quant' },
         { text: '방법론적 일원론', type: 'quant' },
-        { text: '심층적 이해', type: 'qual' },
+        { text: '법칙 발견 및 설명', type: 'quant' },
         { text: '통계 분석 및 계량화', type: 'quant' },
-        { text: '연구자의 직관적 통찰', type: 'qual' }
+        { text: '외부자적 관점', type: 'quant' },
+        { text: '변인 통제 및 측정', type: 'quant' },
+        { text: '질문지법 / 실험법', type: 'quant' },
+        { text: '이론 검증 및 예측', type: 'quant' },
+        // 질적 연구 (8개)
+        { text: '구성된 실재', type: 'qual' },
+        { text: '방법론적 이원론', type: 'qual' },
+        { text: '심층적 이해 및 기술', type: 'qual' },
+        { text: '내부자적 관점', type: 'qual' },
+        { text: '연구자의 직관적 통찰', type: 'qual' },
+        { text: '개방성과 융통성', type: 'qual' },
+        { text: '참여 관찰 / 심층 면접', type: 'qual' },
+        { text: '비공식적 자료 중시', type: 'qual' }
     ];
+
+    let currentMatchingRound = 1;
+    const totalMatchingRounds = 2;
+    let matchingRoundData = [];
 
     function startMatching() {
         showScreen('matching-screen');
         startTimer('timer-matching');
+        currentMatchingRound = 1;
+        const shuffled = [...allMatchingData].sort(() => Math.random() - 0.5);
+        matchingRoundData = [
+            shuffled.slice(0, 8),
+            shuffled.slice(8, 16)
+        ];
+        loadMatchingRound();
+    }
+
+    function loadMatchingRound() {
+        document.getElementById('matching-round-title').innerText = `Round ${currentMatchingRound} / ${totalMatchingRounds}`;
         const bank = document.getElementById('keyword-bank');
         bank.innerHTML = '';
         document.getElementById('list-quant').innerHTML = '';
         document.getElementById('list-qual').innerHTML = '';
 
-        const shuffled = [...matchingData].sort(() => Math.random() - 0.5);
-        shuffled.forEach((item, idx) => {
+        const roundItems = matchingRoundData[currentMatchingRound - 1];
+        roundItems.forEach((item, idx) => {
             const div = document.createElement('div');
             div.className = 'keyword';
             div.innerText = item.text;
-            div.draggable = true;
             div.id = 'kw-' + idx;
             div.dataset.type = item.type;
-            div.ondragstart = (e) => e.dataTransfer.setData('text', e.target.id);
+            
+            div.addEventListener('pointerdown', onDragStart);
             bank.appendChild(div);
         });
     }
 
-    function allowDrop(e) { e.preventDefault(); }
-    function drop(e, zoneType) {
-        e.preventDefault();
-        const id = e.dataTransfer.getData('text');
-        const el = document.getElementById(id);
-        if(el) {
-            e.currentTarget.querySelector('.matched-list').appendChild(el);
-            el.classList.remove('error');
-        }
+    let activeDragEl = null;
+    let dragClone = null;
+    let offsetX = 0, offsetY = 0;
+
+    function onDragStart(e) {
+        if(e.button !== 0 && e.pointerType === 'mouse') return;
+        activeDragEl = e.target;
+        activeDragEl.classList.add('dragging-ghost');
+
+        const rect = activeDragEl.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+
+        dragClone = activeDragEl.cloneNode(true);
+        dragClone.className = 'drag-clone';
+        dragClone.style.width = rect.width + 'px';
+        dragClone.style.left = e.clientX + 'px';
+        dragClone.style.top = e.clientY + 'px';
+        document.body.appendChild(dragClone);
+
+        document.addEventListener('pointermove', onDragMove, {passive: false});
+        document.addEventListener('pointerup', onDragEnd);
+        activeDragEl.setPointerCapture(e.pointerId);
     }
-    function dropToBank(e) {
-        e.preventDefault();
-        const id = e.dataTransfer.getData('text');
-        const el = document.getElementById(id);
-        if(el) {
-            document.getElementById('keyword-bank').appendChild(el);
-            el.classList.remove('error');
+
+    function onDragMove(e) {
+        e.preventDefault(); 
+        if(!dragClone) return;
+        dragClone.style.left = e.clientX + 'px';
+        dragClone.style.top = e.clientY + 'px';
+    }
+
+    function onDragEnd(e) {
+        document.removeEventListener('pointermove', onDragMove);
+        document.removeEventListener('pointerup', onDragEnd);
+        
+        if(dragClone) dragClone.remove();
+        dragClone = null;
+
+        if(!activeDragEl) return;
+        activeDragEl.classList.remove('dragging-ghost');
+        activeDragEl.releasePointerCapture(e.pointerId);
+
+        const clientX = e.clientX;
+        const clientY = e.clientY;
+        
+        const dropQuant = document.getElementById('drop-quant');
+        const dropQual = document.getElementById('drop-qual');
+        const bank = document.getElementById('keyword-bank');
+        
+        if (isInside(clientX, clientY, dropQuant)) {
+            document.getElementById('list-quant').appendChild(activeDragEl);
+            activeDragEl.classList.remove('error');
+        } else if (isInside(clientX, clientY, dropQual)) {
+            document.getElementById('list-qual').appendChild(activeDragEl);
+            activeDragEl.classList.remove('error');
+        } else {
+            bank.appendChild(activeDragEl);
+            activeDragEl.classList.remove('error');
         }
+        activeDragEl = null;
+    }
+
+    function isInside(x, y, el) {
+        const rect = el.getBoundingClientRect();
+        return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
     }
 
     function checkMatchingResult() {
         const bankItems = document.getElementById('keyword-bank').children.length;
         if (bankItems > 0) {
-            showCustomAlert("아직 분류하지 않은 키워드가 있습니다.");
+            showCustomAlert("아직 분류하지 않은 키워드가 남아있습니다.");
             return;
         }
 
@@ -899,7 +1079,6 @@
                 if(el.dataset.type !== zoneType) {
                     hasError = true;
                     el.classList.add('error');
-                    // 오답인 항목을 다시 뱅크로 돌려보냄 (시각적 피드백)
                     setTimeout(() => {
                         document.getElementById('keyword-bank').appendChild(el);
                         el.classList.remove('error');
@@ -912,31 +1091,45 @@
             currentErrorCount++;
             triggerShake();
         } else {
-            showResultModal("키워드 매칭 완벽 분류!");
+            if (currentMatchingRound < totalMatchingRounds) {
+                createParticles(pCanvas.width/2, pCanvas.height/2, '#4CAF50', 50);
+                showCustomAlert("정답입니다! 다음 라운드로 이동합니다.", () => {
+                    currentMatchingRound++;
+                    loadMatchingRound();
+                });
+            } else {
+                showResultModal("키워드 분류 마스터 완수!", "양적/질적 연구의 차이를 완벽히 이해하셨네요.");
+            }
         }
     }
 
 
+    // ==========================================
     // --- Mode B: Maze Logic ---
-    let mazeLoop;
+    // ==========================================
+    let mazeLoopId;
     let mazeRound = 1;
-    let mazePlayer = {x:1, y:1};
+    let mazePlayer = { x: 1, y: 1, px: 0, py: 0 };
     let mazeItems = [];
     let currentStepIdx = 0;
     
     const mazeData = {
         1: {
             title: "Round 1: 양적 연구(실증적 연구)",
-            steps: ["문제 제기", "가설 설정", "연구 설계", "자료 수집 및 분석", "가설 검증", "결론 도출"]
+            steps: ["문제 제기", "가설 설정", "연구 설계", "자료 수집 / 분석", "가설 검증", "결론 도출"]
         },
         2: {
             title: "Round 2: 질적 연구(해석적 연구)",
-            steps: ["문제 인식", "연구 설계", "자료 수집 및 해석", "결론 도출"]
+            steps: ["문제 인식", "연구 설계", "자료 수집 / 해석", "결론 도출"]
         }
     };
     
-    // 오답용 더미 텍스트
-    const dummyTexts = ["이론 개발", "통계 분석 불가", "실험법 사용", "직관적 통찰", "가치 개입", "일반화 배제"];
+    const dummyTexts = ["이론 개발", "통계 불필요", "법칙 배제", "직관적 의존", "가치 개입", "객관성 포기"];
+
+    let mazeMap = [];
+    let cols, rows;
+    let gridSize = 45;
+    let pulseAngle = 0;
 
     function startMaze() {
         mazeRound = 1;
@@ -950,21 +1143,34 @@
         document.getElementById('maze-round-title').innerText = mazeData[mazeRound].title;
         updateMazeHUD();
         buildMazeMap();
+        
+        if(mazeLoopId) cancelAnimationFrame(mazeLoopId);
+        mazeLoopId = requestAnimationFrame(gameLoop);
+        
+        window.addEventListener('keydown', handleMazeKeyInput);
+        setupDpad();
     }
-
-    let mazeMap = [];
-    let cols, rows;
-    const gridSize = 45;
 
     function buildMazeMap() {
         const canvas = document.getElementById('maze-canvas');
         const container = document.getElementById('maze-container');
-        canvas.width = container.clientWidth;
-        canvas.height = container.clientHeight;
+        
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = container.clientWidth * dpr;
+        canvas.height = container.clientHeight * dpr;
+        
         const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        
+        const logicalWidth = container.clientWidth;
+        const logicalHeight = container.clientHeight;
 
-        rows = Math.floor(canvas.height / gridSize);
-        cols = Math.floor(canvas.width / gridSize);
+        cols = Math.floor(logicalWidth / 50) || 10;
+        rows = Math.floor(logicalHeight / 50) || 10;
+        if(cols % 2 === 0) cols--;
+        if(rows % 2 === 0) rows--;
+        
+        gridSize = Math.min(logicalWidth / cols, logicalHeight / rows);
 
         mazeMap = [];
         for(let r=0; r<rows; r++) {
@@ -975,21 +1181,21 @@
                 else mazeMap[r][c] = 0;
             }
         }
-        mazePlayer = { x: 1, y: 1 };
-        spawnMazeItems();
-        drawMaze(ctx);
         
-        window.onkeydown = handleMazeInput;
+        mazePlayer = { 
+            x: 1, y: 1, 
+            px: 1 * gridSize, py: 1 * gridSize,
+            color: mazeRound === 1 ? '#1abc9c' : '#e84393'
+        };
+        spawnMazeItems();
     }
 
     function spawnMazeItems() {
         mazeItems = [];
         const currentSteps = mazeData[mazeRound].steps;
-        if(currentStepIdx >= currentSteps.length) return; // 라운드 끝
+        if(currentStepIdx >= currentSteps.length) return;
 
         const correctText = currentSteps[currentStepIdx];
-        
-        // 빈 공간 찾기
         const emptySpaces = [];
         for(let r=1; r<rows-1; r++) {
             for(let c=1; c<cols-1; c++) {
@@ -998,14 +1204,10 @@
                 }
             }
         }
-        
-        // 섞기
         emptySpaces.sort(() => Math.random() - 0.5);
 
-        // 정답 아이템 1개
         mazeItems.push({ x: emptySpaces[0].x, y: emptySpaces[0].y, text: correctText, isCorrect: true });
         
-        // 오답 아이템 2개
         const shuffledDummies = [...dummyTexts].sort(() => Math.random() - 0.5);
         mazeItems.push({ x: emptySpaces[1].x, y: emptySpaces[1].y, text: shuffledDummies[0], isCorrect: false });
         if(emptySpaces.length > 2) {
@@ -1017,64 +1219,120 @@
         document.getElementById('maze-errors').innerText = currentErrorCount;
         const steps = mazeData[mazeRound].steps;
         if(currentStepIdx < steps.length) {
-            document.getElementById('target-step-num').innerText = `${currentStepIdx + 1}단계 찾아가기`;
+            // 정답을 바로 보여주지 않도록 변경
+            document.getElementById('target-step-num').innerText = `${currentStepIdx + 1}단계를 찾으세요!`;
         } else {
-            document.getElementById('target-step-num').innerText = "통과!";
+            document.getElementById('target-step-num').innerText = "탈출구로!";
         }
     }
 
-    function drawMaze(ctx) {
-        if(!ctx) {
-            const canvas = document.getElementById('maze-canvas');
-            ctx = canvas.getContext('2d');
-        }
-        ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    function gameLoop() {
+        updatePhysics();
+        renderMaze();
+        pulseAngle += 0.1;
+        mazeLoopId = requestAnimationFrame(gameLoop);
+    }
+
+    function updatePhysics() {
+        mazePlayer.px += (mazePlayer.x * gridSize - mazePlayer.px) * 0.3;
+        mazePlayer.py += (mazePlayer.y * gridSize - mazePlayer.py) * 0.3;
+    }
+
+    function renderMaze() {
+        const canvas = document.getElementById('maze-canvas');
+        const ctx = canvas.getContext('2d');
+        const logicalWidth = canvas.width / (window.devicePixelRatio || 1);
+        const logicalHeight = canvas.height / (window.devicePixelRatio || 1);
         
-        // Map
+        ctx.fillStyle = '#2C3E50';
+        ctx.fillRect(0, 0, logicalWidth, logicalHeight);
+        
+        ctx.fillStyle = '#34495e';
         for(let r=0; r<rows; r++) {
             for(let c=0; c<cols; c++) {
-                if(mazeMap[r][c] === 1) {
-                    ctx.fillStyle = '#78909C';
+                if(mazeMap[r][c] === 0) {
                     ctx.fillRect(c*gridSize, r*gridSize, gridSize, gridSize);
-                    ctx.strokeStyle = '#546E7A';
+                    ctx.strokeStyle = '#2c3e50';
                     ctx.strokeRect(c*gridSize, r*gridSize, gridSize, gridSize);
                 }
             }
         }
 
-        // Items
+        const pulse = Math.sin(pulseAngle) * 2;
         mazeItems.forEach((item) => {
-            ctx.fillStyle = '#fff';
-            ctx.fillRect(item.x*gridSize+2, item.y*gridSize+2, gridSize-4, gridSize-4);
-            ctx.strokeStyle = '#333';
-            ctx.strokeRect(item.x*gridSize+2, item.y*gridSize+2, gridSize-4, gridSize-4);
+            const centerX = item.x * gridSize + gridSize/2;
+            const centerY = item.y * gridSize + gridSize/2;
             
-            ctx.fillStyle = '#000';
-            ctx.font = 'bold 11px Noto Sans KR';
+            // 오답과 정답의 색상 차이를 없애어 유추 방지
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.roundRect(item.x*gridSize+4 - pulse/2, item.y*gridSize+4 - pulse/2, gridSize-8 + pulse, gridSize-8 + pulse, 8);
+            ctx.fill();
+            
+            ctx.shadowBlur = 0; 
+            ctx.fillStyle = '#2C3E50';
+            
+            // 네모 칸을 벗어나지 않도록 글자 크기 동적 조절
+            let fontSize = 11;
+            if (item.text.length > 7) fontSize = 10;
+            if (item.text.length > 10) fontSize = 9;
+            ctx.font = `bold ${fontSize}px Noto Sans KR`;
+            
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             
-            // 텍스트가 길면 줄바꿈 처리 로직 (간단히 첫 띄어쓰기 기준)
             let words = item.text.split(" ");
-            if(words.length > 1) {
-                ctx.fillText(words[0], item.x*gridSize + gridSize/2, item.y*gridSize + gridSize/2 - 6);
-                ctx.fillText(words.slice(1).join(" "), item.x*gridSize + gridSize/2, item.y*gridSize + gridSize/2 + 6);
+            if(item.text.includes('/')) {
+                let parts = item.text.split('/');
+                ctx.fillText(parts[0].trim(), centerX, centerY - 6);
+                ctx.fillText("/ " + parts[1].trim(), centerX, centerY + 6);
+            } else if(words.length > 1 && item.text.length > 5) { 
+                let half = Math.ceil(words.length / 2);
+                ctx.fillText(words.slice(0, half).join(" "), centerX, centerY - 6);
+                ctx.fillText(words.slice(half).join(" "), centerX, centerY + 6);
             } else {
-                ctx.fillText(item.text, item.x*gridSize + gridSize/2, item.y*gridSize + gridSize/2);
+                ctx.fillText(item.text, centerX, centerY);
             }
         });
 
-        // Player
-        ctx.fillStyle = (mazeRound === 1) ? 'var(--quant-main)' : 'var(--qual-main)';
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
         ctx.beginPath();
-        ctx.arc(mazePlayer.x*gridSize + gridSize/2, mazePlayer.y*gridSize + gridSize/2, gridSize/2.5, 0, Math.PI*2);
+        ctx.ellipse(mazePlayer.px + gridSize/2, mazePlayer.py + gridSize*0.8, gridSize/3, gridSize/6, 0, 0, Math.PI*2);
         ctx.fill();
-        ctx.fillStyle = '#fff'; // 눈
-        ctx.beginPath(); ctx.arc(mazePlayer.x*gridSize + gridSize/2 - 5, mazePlayer.y*gridSize + gridSize/2 - 5, 3, 0, Math.PI*2); ctx.fill();
-        ctx.beginPath(); ctx.arc(mazePlayer.x*gridSize + gridSize/2 + 5, mazePlayer.y*gridSize + gridSize/2 - 5, 3, 0, Math.PI*2); ctx.fill();
+
+        const bounce = Math.abs(Math.sin(mazePlayer.px * 0.2 + mazePlayer.py * 0.2)) * 4;
+        ctx.fillStyle = mazePlayer.color;
+        ctx.beginPath();
+        ctx.arc(mazePlayer.px + gridSize/2, mazePlayer.py + gridSize/2 - bounce, gridSize/2.5, 0, Math.PI*2);
+        ctx.fill();
+        
+        ctx.fillStyle = '#fff'; 
+        ctx.beginPath(); ctx.arc(mazePlayer.px + gridSize/2 - 6, mazePlayer.py + gridSize/2 - 4 - bounce, 3, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(mazePlayer.px + gridSize/2 + 6, mazePlayer.py + gridSize/2 - 4 - bounce, 3, 0, Math.PI*2); ctx.fill();
+
+        for(let r=0; r<rows; r++) {
+            for(let c=0; c<cols; c++) {
+                if(mazeMap[r][c] === 1) {
+                    ctx.fillStyle = '#546E7A';
+                    ctx.fillRect(c*gridSize, r*gridSize - 8, gridSize, gridSize);
+                    
+                    ctx.fillStyle = '#37474F';
+                    ctx.fillRect(c*gridSize, r*gridSize + gridSize - 8, gridSize, 8);
+                    
+                    ctx.strokeStyle = '#263238';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(c*gridSize, r*gridSize - 8, gridSize, gridSize);
+                }
+            }
+        }
     }
 
-    function handleMazeInput(e) {
+    function handleMazeKeyInput(e) {
+        if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+        
         let nx = mazePlayer.x;
         let ny = mazePlayer.y;
         if(e.key === 'ArrowUp') ny--;
@@ -1090,7 +1348,6 @@
             mazePlayer.x = nx;
             mazePlayer.y = ny;
             checkMazeCollision();
-            drawMaze();
         }
     }
 
@@ -1099,77 +1356,107 @@
         if(itemIdx !== -1) {
             const item = mazeItems[itemIdx];
             if(item.isCorrect) {
-                // 정답 획득
-                createParticles(mazePlayer.x*gridSize+20, mazePlayer.y*gridSize+20, '#4CAF50');
+                createParticles(mazePlayer.x*gridSize + gridSize/2, mazePlayer.y*gridSize + gridSize/2, '#f1c40f', 20);
                 currentStepIdx++;
                 updateMazeHUD();
                 
                 if(currentStepIdx >= mazeData[mazeRound].steps.length) {
-                    // 라운드 클리어
                     mazeItems = [];
-                    drawMaze();
                     setTimeout(() => {
                         if(mazeRound === 1) {
-                            showCustomAlert("Round 1 (양적 연구) 클리어! 다음은 질적 연구 절차입니다.", () => {
+                            showCustomAlert("훌륭합니다! 양적 연구 절차를 마스터했습니다.\n다음은 질적 연구 절차입니다.", () => {
                                 mazeRound = 2;
                                 initMazeRound();
                             });
                         } else {
-                            showResultModal("연구 절차 미로 마스터!");
+                            showResultModal("연구 절차 미로 마스터!", "완벽하게 절차를 숙지하셨습니다.");
                         }
-                    }, 300);
+                    }, 400);
                 } else {
-                    spawnMazeItems(); // 다음 단계 아이템들 생성
+                    spawnMazeItems();
                 }
             } else {
-                // 오답
                 currentErrorCount++;
                 updateMazeHUD();
                 triggerShake();
-                // 튕겨내기 (이전 위치로 돌아가기 등 처리 생략하고 오류만 줌)
+                mazePlayer.px = mazePlayer.x * gridSize; 
+                mazePlayer.py = mazePlayer.y * gridSize;
             }
         }
     }
 
     function stopMazeGame() {
-        window.onkeydown = null;
+        window.removeEventListener('keydown', handleMazeKeyInput);
+        if(mazeLoopId) cancelAnimationFrame(mazeLoopId);
+        stopDpadMove();
     }
 
-    // 모바일 D-pad 용
-    let moveInterval;
-    function move(dir, e) {
-        if(e) e.preventDefault();
-        const fakeKey = { key: 'Arrow' + dir.charAt(0).toUpperCase() + dir.slice(1) };
-        handleMazeInput(fakeKey);
-        clearInterval(moveInterval);
-        moveInterval = setInterval(() => handleMazeInput(fakeKey), 180);
+    let dpadInterval;
+    function setupDpad() {
+        const btns = {
+            'up': { el: document.getElementById('btn-up'), dx: 0, dy: -1 },
+            'down': { el: document.getElementById('btn-down'), dx: 0, dy: 1 },
+            'left': { el: document.getElementById('btn-left'), dx: -1, dy: 0 },
+            'right': { el: document.getElementById('btn-right'), dx: 1, dy: 0 }
+        };
+
+        for (let dir in btns) {
+            const btn = btns[dir];
+            btn.el.onpointerdown = (e) => {
+                e.preventDefault();
+                btn.el.setPointerCapture(e.pointerId);
+                btn.el.classList.add('active');
+                processMazeMove(mazePlayer.x + btn.dx, mazePlayer.y + btn.dy);
+                
+                clearInterval(dpadInterval);
+                dpadInterval = setInterval(() => {
+                    processMazeMove(mazePlayer.x + btn.dx, mazePlayer.y + btn.dy);
+                }, 150); 
+            };
+            btn.el.onpointerup = (e) => {
+                e.preventDefault();
+                btn.el.classList.remove('active');
+                btn.el.releasePointerCapture(e.pointerId);
+                stopDpadMove();
+            };
+            btn.el.onpointercancel = stopDpadMove;
+            btn.el.oncontextmenu = (e) => e.preventDefault();
+        }
     }
-    function stopMove(e) {
-        if(e) e.preventDefault();
-        clearInterval(moveInterval);
+    
+    function stopDpadMove() {
+        clearInterval(dpadInterval);
     }
 
 
-    // --- Mode C: Quiz Logic ---
+    // ==========================================
+    // --- Mode C: OX Quiz Logic ---
+    // ==========================================
     const allQuizData = [
-        { q: "양적 연구는 사회 현상과 자연 현상이 본질적으로 같다고 보는 방법론적 일원론을 전제로 한다.", a: true },
+        { q: "양적 연구는 사회 현상과 자연 현상이 본질적으로 같다고 보는 '방법론적 일원론'을 전제로 한다.", a: true },
         { q: "질적 연구는 현상에 대한 법칙 발견과 일반화를 주된 목적으로 삼는다.", a: false },
-        { q: "양적 연구는 연구 과정에서 연구자의 가치가 철저히 배제되어야 함을 강조한다.", a: true },
+        { q: "양적 연구는 연구 과정에서 연구자의 주관적 가치가 철저히 배제되어야 함을 강조한다.", a: true },
         { q: "질적 연구는 계량화가 곤란한 현상보다 수치화할 수 있는 자료 수집을 중시한다.", a: false },
         { q: "양적 연구의 단점 중 하나는 복잡한 사회 문화 현상을 지나치게 단순화할 우려가 있다는 것이다.", a: true },
-        { q: "질적 연구는 공식적 자료보다 연구 대상자의 일기나 메모 등 비공식적 자료의 수집을 배제한다.", a: false }
+        { q: "질적 연구는 공식적 자료보다 연구 대상자의 일기나 메모 등 비공식적 자료의 수집을 배제한다.", a: false },
+        { q: "질적 연구는 연구 수행 과정에서 상황에 맞게 연구 설계를 변경할 수 있는 '발현적 연구 설계'를 주로 활용한다.", a: true },
+        { q: "양적 연구는 개념의 조작적 정의를 통해 추상적인 개념을 측정 가능한 지표로 바꾸는 과정을 거친다.", a: true },
+        { q: "질적 연구는 연구 대상과 연구자가 엄격하게 분리되어야 한다고 보는 '외부자적 관점'을 취한다.", a: false },
+        { q: "양적 연구는 변인 간의 관계를 논리적으로 설정하는 '가설 설정' 단계가 필수적이다.", a: true },
+        { q: "질적 연구는 직관적 통찰과 감정이입적 이해를 통해 현상의 이면에 담긴 동기와 의미를 파악하고자 한다.", a: true },
+        { q: "양적 연구는 심층적인 이해를 위해 주로 '참여 관찰법'이나 '심층 면접법'을 자료 수집 방법으로 채택한다.", a: false }
     ];
 
     let currentQuizList = [];
     let currentQuizIdx = 0;
     let userAnswers = [];
+    const QUIZ_COUNT = 7; 
 
     function startQuiz() {
         showScreen('quiz-screen');
         startTimer('timer-quiz');
         
-        // 랜덤으로 5문제 출제
-        currentQuizList = [...allQuizData].sort(() => Math.random() - 0.5).slice(0, 5);
+        currentQuizList = [...allQuizData].sort(() => Math.random() - 0.5).slice(0, QUIZ_COUNT);
         currentQuizIdx = 0;
         userAnswers = [];
         
@@ -1191,9 +1478,23 @@
             isCorrect: answer === currentQuizList[currentQuizIdx].a
         });
 
+        // TypeError(Cannot read properties of null) 버그 완전 해결 부분
+        const quizCard = document.getElementById('quiz-question');
+        
+        if (answer === currentQuizList[currentQuizIdx].a) {
+             if (quizCard) {
+                 quizCard.style.border = '4px solid #2ecc71';
+                 setTimeout(()=> {
+                     if(quizCard) quizCard.style.border = 'var(--pixel-border)';
+                 }, 200);
+             }
+        } else {
+             triggerShake(); 
+        }
+
         currentQuizIdx++;
         if(currentQuizIdx >= currentQuizList.length) {
-            showQuizResults();
+            setTimeout(showQuizResults, 400); 
         } else {
             updateQuizUI();
         }
@@ -1215,11 +1516,11 @@
             if(!ans.isCorrect) wrongCount++;
             
             item.innerHTML = `
-                <div>
+                <div style="flex:1; padding-right:15px; color:var(--dark);">
                     <strong>Q${idx+1}.</strong> ${ans.q}
                 </div>
-                <div style="min-width: 60px; text-align: right; font-weight: bold;">
-                    ${ans.isCorrect ? '<span style="color:green;">정답 O</span>' : '<span style="color:red;">오답 X</span>'}
+                <div style="min-width: 65px; text-align: right; font-weight: 900; font-size:1.1rem;">
+                    ${ans.isCorrect ? '<span style="color:#27ae60;">O</span>' : '<span style="color:#c0392b;">X</span>'}
                 </div>
             `;
             resultList.appendChild(item);
@@ -1231,12 +1532,11 @@
             document.getElementById('btn-quiz-retry').style.display = 'inline-block';
         } else {
             document.getElementById('btn-quiz-retry').style.display = 'none';
-            createParticles(pCanvas.width/2, 200, '#4CAF50', 40);
+            createParticles(pCanvas.width/2, 200, '#4CAF50', 50);
         }
     }
 
     function retryWrongQuizzes() {
-        // 틀린 문제만 다시 모아서 세팅
         const wrongQuizzes = userAnswers.filter(ans => !ans.isCorrect).map(ans => ({q: ans.q, a: ans.correctAnswer}));
         currentQuizList = wrongQuizzes;
         currentQuizIdx = 0;
@@ -1249,11 +1549,11 @@
 
     function finishQuizMode() {
         if(userAnswers.filter(a => !a.isCorrect).length > 0) {
-            showCustomConfirm("틀린 문제가 남아있습니다. 정말 종료하시겠습니까?", () => {
-                showResultModal("OX 퀴즈 완료!");
+            showCustomConfirm("아직 틀린 문제가 남아있습니다. 학습을 종료할까요?", () => {
+                showResultModal("OX 퀴즈 완료!", "틀린 문제는 꼭 학습 정리에서 다시 확인해보세요.");
             });
         } else {
-            showResultModal("OX 퀴즈 완료!");
+            showResultModal("OX 퀴즈 마스터!", "모든 퀴즈를 완벽하게 맞혔습니다.");
         }
     }
 
